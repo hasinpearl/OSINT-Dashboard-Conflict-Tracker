@@ -5,7 +5,7 @@ import { MapPin, ExternalLink } from "lucide-react";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { formatLocalDateTime } from "@/utils/formatTime";
 
 //TUNE: Control the (mapbox style). VITE_MAPBOX_STYLE=style URL the map renders.
@@ -112,10 +112,7 @@ export const MapView = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-3.5 w-3.5" />
-            <span>{t("map.title")}</span>
-          </div>
+          <PanelTitle icon={MapPin} title={t("map.title")} />
           <span className="text-[10px] opacity-60">
             {configured ? `${pins.length} ${t("map.pins")}` : t("map.subtitle")}
           </span>

@@ -4,7 +4,7 @@ import { Newspaper, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useTranslatedData } from "@/hooks/useTranslatedData";
 import { useNewsStories } from "@/hooks/usePanelData";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { PanelEmptyState } from "./PanelEmptyState";
 import { formatLocalDateTime } from "@/utils/formatTime";
 import { normSeverity } from "@/utils/severity";
@@ -24,10 +24,7 @@ export const NewsFeed = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <Newspaper className="h-3.5 w-3.5" />
-            <span>{t("news.title")}</span>
-          </div>
+          <PanelTitle icon={Newspaper} title={t("news.title")} />
           <span className="text-[10px] opacity-60">{t("news.subtitle")}</span>
         </div>
         <ScrollArea className="flex-1 p-3">

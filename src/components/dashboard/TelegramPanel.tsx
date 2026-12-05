@@ -7,7 +7,7 @@ import { MessageCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useTranslatedData } from "@/hooks/useTranslatedData";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { PanelEmptyState } from "./PanelEmptyState";
 import { formatLocalDateTime } from "@/utils/formatTime";
 import { useConflictFilter } from "@/contexts/ConflictFilterContext";
@@ -155,10 +155,7 @@ export const TelegramPanel = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <MessageCircle className="h-3.5 w-3.5" />
-            <span>{t("telegram.title")}</span>
-          </div>
+          <PanelTitle icon={MessageCircle} title={t("telegram.title")} />
           <span className="text-[10px] opacity-60">
             {sizeLabel} {t("telegram.messages")} / {channels.length} {t("telegram.sources")}
           </span>

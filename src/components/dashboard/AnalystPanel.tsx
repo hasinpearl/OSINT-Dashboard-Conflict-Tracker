@@ -6,7 +6,7 @@ import { shouldForceRefresh } from "@/lib/freshness";
 import { User, Quote, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useTranslatedData } from "@/hooks/useTranslatedData";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { PanelEmptyState } from "./PanelEmptyState";
 import { formatLocalDateTime } from "@/utils/formatTime";
 import { useConflictFilter } from "@/contexts/ConflictFilterContext";
@@ -45,10 +45,7 @@ export const AnalystPanel = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <User className="h-3.5 w-3.5" />
-            <span>{t("analyst.title")}</span>
-          </div>
+          <PanelTitle icon={User} title={t("analyst.title")} />
           <span className="text-[10px] opacity-60">{t("analyst.subtitle")}</span>
         </div>
         <ScrollArea className="flex-1 p-3">

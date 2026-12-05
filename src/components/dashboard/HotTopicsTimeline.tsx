@@ -7,7 +7,7 @@ import { shouldForceRefresh } from "@/lib/freshness";
 import { TrendingUp, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useTranslatedData } from "@/hooks/useTranslatedData";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { PanelEmptyState } from "./PanelEmptyState";
 import { formatLocalDate } from "@/utils/formatTime";
 import { useConflictFilter } from "@/contexts/ConflictFilterContext";
@@ -96,10 +96,7 @@ export const HotTopicsTimeline = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-3.5 w-3.5" />
-            <span>{t("topics.title")}</span>
-          </div>
+          <PanelTitle icon={TrendingUp} title={t("topics.title")} />
           <div className="flex items-center gap-2">
             <span className="text-[10px] opacity-60">{t("topics.subtitle")}</span>
             <button

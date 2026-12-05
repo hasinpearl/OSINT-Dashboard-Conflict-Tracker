@@ -6,7 +6,7 @@ import { shouldForceRefresh } from "@/lib/freshness";
 import { Eye, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useTranslatedData } from "@/hooks/useTranslatedData";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 import { PanelEmptyState } from "./PanelEmptyState";
 import { formatLocalDateTime } from "@/utils/formatTime";
 import { useConflictFilter } from "@/contexts/ConflictFilterContext";
@@ -66,10 +66,7 @@ export const OsintPanel = () => {
     <ExpandablePanel>
       <div className="flex flex-col h-full bg-card/80 backdrop-blur-md rounded-sm border border-border overflow-hidden">
         <div className="panel-header">
-          <div className="flex items-center gap-2">
-            <Eye className="h-3.5 w-3.5" />
-            <span>{t("osint.title")}</span>
-          </div>
+          <PanelTitle icon={Eye} title={t("osint.title")} />
           <span className="text-[10px] opacity-60">{t("osint.subtitle")}</span>
         </div>
         <ScrollArea className="flex-1 p-3">

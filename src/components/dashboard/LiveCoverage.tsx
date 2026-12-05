@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tv, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { ExpandablePanel } from "./ExpandablePanel";
+import { ExpandablePanel, PanelTitle } from "./ExpandablePanel";
 
 interface Channel {
   id: string;
@@ -105,8 +105,7 @@ const LiveCoverageInner = ({
       {/* Top bar: LIVE NEWS label + controls */}
       <div className="panel-header">
         <div className="flex items-center gap-2">
-          <Tv className="h-3.5 w-3.5" />
-          <span>{t("live.title")}</span>
+          <PanelTitle icon={Tv} title={t("live.title")} />
           <span className="flex items-center gap-1 text-[10px]">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
             <span className="text-red-300 font-bold">LIVE</span>

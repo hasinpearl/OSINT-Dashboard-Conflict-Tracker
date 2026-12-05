@@ -1,10 +1,44 @@
 import { useState, ReactNode } from "react";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2, X, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ExpandablePanelProps {
   children: ReactNode;
 }
+
+interface PanelTitleProps {
+  icon: LucideIcon;
+  title: string;
+}
+
+export const PanelTitle = ({ icon: Icon, title }: PanelTitleProps) => {
+  const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
+  const label = `${t(open ? "panel.hideTitle" : "panel.showTitle")}: ${title}`;
+
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={label}
+      title={label}
+      onClick={() => setOpen((o) => !o)}
+      className="flex shrink-0 items-center uppercase p-[5px] -m-[5px] transition-colors hover:bg-[hsl(var(--brand-accent)/0.15)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[hsl(var(--brand-accent))]"
+    >
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <span
+        className={`inline-grid overflow-hidden transition-[grid-template-columns,opacity] duration-150 ease-out motion-reduce:transition-none ${
+          open ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0"
+        }`}
+      >
+        <span className="min-w-0 overflow-hidden whitespace-nowrap">
+          {/* the gap lives on the innermost span so it collapses to zero with the title */}
+          <span className="ps-2">{title}</span>
+        </span>
+      </span>
+    </button>
+  );
+};
 
 export const ExpandablePanel = ({ children }: ExpandablePanelProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
