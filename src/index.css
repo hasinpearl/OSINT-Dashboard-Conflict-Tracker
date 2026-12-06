@@ -148,6 +148,39 @@
     color: hsl(var(--brand-accent) / 0.95);
     border-bottom: 1px solid hsl(var(--brand-accent) / 0.25);
   }
+
+  /* Inside an ExpandablePanel the bar is folded away until the panel is
+     clicked or touched, then slides open in the card and pushes the body down.
+     Folded it takes no height at all, so nothing is reserved and nothing
+     floats over the content. max-height is a ceiling to animate against, not a
+     size: two wrapped lines on a phone still fit under it. */
+  .panel-shell .panel-header {
+    max-height: 6rem;
+    overflow: hidden;
+    transition:
+      max-height 0.22s ease-out,
+      min-height 0.22s ease-out,
+      padding 0.22s ease-out,
+      border-color 0.22s ease-out,
+      opacity 0.18s ease-out,
+      visibility 0s;
+  }
+  .panel-shell[data-header="closed"] .panel-header {
+    max-height: 0;
+    min-height: 0;
+    padding-block: 0;
+    border-bottom-color: transparent;
+    border-bottom-width: 0;
+    opacity: 0;
+    /* Out of the tab order once folded, but only after it has finished folding. */
+    visibility: hidden;
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0.22s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel-shell .panel-header {
+      transition: none;
+    }
+  }
 }
 
 /* Severity badges — outside @layer to ensure they are not overridden by utilities */

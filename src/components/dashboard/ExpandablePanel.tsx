@@ -1,5 +1,5 @@
-import { useState, ReactNode } from "react";
-import { ChevronDown, Maximize2, X, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, ReactNode } from "react";
+import { Maximize2, X, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 interface ExpandablePanelProps {
@@ -18,71 +18,115 @@ export const PanelTitle = ({ icon: Icon, title }: PanelTitleProps) => (
   </div>
 );
 
-const HEADER_FADE =
-  "[&_.panel-header]:animate-in [&_.panel-header]:fade-in-0 [&_.panel-header]:duration-150 motion-reduce:[&_.panel-header]:animate-none";
+/** Inside the bar, a click on one of these is a use of the control, not a request to fold the bar. */
+const INTERACTIVE = "a, button, input, select, textarea, label, [role='button']";
 
+/**
+ * A panel whose title bar is folded away until the panel is used, and which
+ * can fill the screen.
+ *
+ * One tree in both states, only the classes change: the children used to sit
+ * at a different position when expanded, so React remounted them and every
+ * live TV stream restarted and every scroll position was lost.
+ *
+ * The header row carries the class `panel-header`. At rest it is folded to
+ * nothing (see `.panel-shell` in index.css) and the body has the whole card:
+ * no reserved band, and no control floating over the content. A click or a
+ * touch anywhere on the panel, or keyboard focus arriving in it, slides the
+ * bar open inside the card: title, status and controls, with the full-screen
+ * button in the space the bar keeps for it at its end. A click outside the
+ * panel, or on an empty part of the bar, folds it again.
+ *
+ * The bar answers to `click`, not `pointerdown`: opening it moves the body
+ * down, and moving it between press and release would carry the link under
+ * the pointer away before the click landed.
+ *
+ * Full screen always shows the bar: the close button lives in it.
+ * The expanded root carries `panel-expanded`, which a panel can style against.
+ */
 export const ExpandablePanel = ({ children }: ExpandablePanelProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [headerOpen, setHeaderOpen] = useState(false);
   const { t } = useLanguage();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Set by the panel's own click handler, read by the document's: a click in a
+  // menu the panel portals to <body> is still a click in the panel.
+  const clickedInside = useRef(false);
 
-  const headerLabel = t(headerOpen ? "panel.hideHeader" : "panel.showHeader");
-  const headerHidden = headerOpen ? "" : "[&_.panel-header]:hidden";
+  const barShown = headerOpen || isExpanded;
 
-  // Lives outside .panel-header, so hiding the bar cannot hide the way back.
-  const headerToggle = (position: string) => (
-    <button
-      type="button"
-      aria-expanded={headerOpen}
-      aria-label={headerLabel}
-      title={headerLabel}
-      onClick={() => setHeaderOpen((o) => !o)}
-      className={`absolute ${position} flex h-6 w-6 items-center justify-center rounded-sm bg-black/20 hover:bg-black/40 text-white transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[hsl(var(--brand-accent))]`}
-    >
-      <ChevronDown
-        className={`h-3.5 w-3.5 transition-transform duration-150 ease-out motion-reduce:transition-none ${
-          headerOpen ? "rotate-180" : ""
-        }`}
-      />
-    </button>
-  );
+  useEffect(() => {
+    if (!headerOpen) return;
+    const onDocumentClick = () => {
+      if (clickedInside.current) {
+        clickedInside.current = false;
+        return;
+      }
+      setHeaderOpen(false);
+    };
+    document.addEventListener("click", onDocumentClick);
+    return () => document.removeEventListener("click", onDocumentClick);
+  }, [headerOpen]);
 
-  if (isExpanded) {
-    return (
-      <div
-        className={`fixed inset-0 bg-background flex flex-col [&_.panel-header]:pe-[88px] ${HEADER_FADE} ${headerHidden}`}
-        style={{ zIndex: 9999, isolation: "isolate" }}
-      >
-        {/* z-20: in RTL the close wrapper spans the whole top edge at z-10 */}
-        {headerToggle("top-1 end-14 z-20")}
-        <div className="absolute top-3 right-3 z-10 ltr:right-3 rtl:left-3">
-          <button
-            onClick={() => setIsExpanded(false)}
-            className="p-2 rounded-sm bg-card border border-border hover:bg-muted transition-colors"
-            title={t("panel.collapse")}
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-hidden">{children}</div>
-      </div>
-    );
-  }
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    clickedInside.current = true;
+    if (!headerOpen) {
+      setHeaderOpen(true);
+      return;
+    }
+    const target = e.target as Element;
+    if (target.closest?.(".panel-header") && !target.closest(INTERACTIVE)) setHeaderOpen(false);
+  };
+
+  // Only focus that came from the keyboard opens the bar. A mouse press also
+  // focuses what it lands on, and opening then would move the body before the
+  // click was released; the click handler opens it for the pointer instead.
+  const handleFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    let fromKeyboard = false;
+    try {
+      fromKeyboard = (e.target as Element).matches(":focus-visible");
+    } catch {
+      // A browser without :focus-visible: the click handler still opens the bar.
+    }
+    if (fromKeyboard) setHeaderOpen(true);
+  };
+
+  const handleBlur =(e: React.FocusEvent<HTMLDivElement>) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !rootRef.current?.contains(next)) setHeaderOpen(false);
+  };
+
+  const expandLabel = t(isExpanded ? "panel.collapse" : "panel.expand");
 
   return (
-    // LTR reserves 58px: the expand button is physical right-8, so it shares the chevron's side there.
     <div
-      className={`relative group h-full ltr:[&_.panel-header]:pe-[58px] rtl:[&_.panel-header]:pe-9 ${HEADER_FADE} ${headerHidden}`}
+      ref={rootRef}
+      data-header={barShown ? "open" : "closed"}
+      onClick={handleClick}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      className={`panel-shell ${
+        isExpanded
+          ? "panel-expanded fixed inset-0 bg-background flex flex-col p-2 lg:p-3 [&_.panel-header]:pe-14"
+          : "relative h-full [&_.panel-header]:pe-11"
+      }`}
+      style={isExpanded ? { zIndex: 9999, isolation: "isolate" } : undefined}
     >
-      {headerToggle("top-1 end-1 z-10")}
+      {/* Belongs to the bar: it appears with it and sits in the space the bar
+          keeps at its end. Folded, it is invisible and takes no pointer, but
+          stays in the tab order so the keyboard can reach a panel and open it. */}
       <button
-        onClick={() => setIsExpanded(true)}
-        className="absolute top-2 right-8 z-10 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-sm bg-black/20 hover:bg-black/40 text-white"
-        title={t("panel.expand")}
+        type="button"
+        onClick={() => setIsExpanded((v) => !v)}
+        className={`absolute z-10 flex items-center justify-center border border-[hsl(var(--brand-accent))] bg-[hsl(var(--brand-accent)/0.15)] text-[hsl(var(--brand-accent))] transition-[opacity,background-color] duration-200 hover:bg-[hsl(var(--brand-accent)/0.3)] motion-reduce:transition-none ${
+          isExpanded ? "top-4 end-5 h-8 w-8 rounded-lg lg:top-5 lg:end-6" : "top-[10px] end-2.5 h-7 w-7 rounded-md"
+        } ${barShown ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        title={expandLabel}
+        aria-label={expandLabel}
       >
-        <Maximize2 className="h-3.5 w-3.5" />
+        {isExpanded ? <X className="h-4 w-4" /> : <Maximize2 className="h-3.5 w-3.5" />}
       </button>
-      {children}
+      <div className={isExpanded ? "flex-1 overflow-hidden" : "h-full"}>{children}</div>
     </div>
   );
 };
