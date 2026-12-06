@@ -170,8 +170,8 @@ const translations: Record<string, Record<Language, string>> = {
 
   "panel.expand": { en: "Expand", ar: "توسيع" },
   "panel.collapse": { en: "Collapse", ar: "تصغير" },
-  "panel.showTitle": { en: "Show title", ar: "إظهار العنوان" },
-  "panel.hideTitle": { en: "Hide title", ar: "إخفاء العنوان" },
+  "panel.showHeader": { en: "Show header bar", ar: "إظهار شريط العنوان" },
+  "panel.hideHeader": { en: "Hide header bar", ar: "إخفاء شريط العنوان" },
 
   "lang.switch": { en: "عربي", ar: "English" },
 
